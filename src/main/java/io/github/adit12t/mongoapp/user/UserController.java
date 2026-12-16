@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -57,27 +58,27 @@ public class UserController {
     @Operation(summary = "List users, optionally within an age range")
     public Flux<UserResponse> list(@RequestParam(required = false) @Min(0) @Max(150) Integer minAge,
                                    @RequestParam(required = false) @Min(0) @Max(150) Integer maxAge,
-                                   @RequestParam(defaultValue = "0") @Min(0) int page,
+                                   @RequestParam(defaultValue = "0") @Min(0) @Max(1000) int page,
                                    @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return service.list(minAge, maxAge, page, size);
     }
 
     @GetMapping("/{name}")
     @Operation(summary = "Get a user by name")
-    public Mono<UserResponse> get(@PathVariable String name) {
+    public Mono<UserResponse> get(@PathVariable @Size(max = 50) String name) {
         return service.get(name);
     }
 
     @PatchMapping("/{name}")
     @Operation(summary = "Change a user's age")
-    public Mono<UserResponse> updateAge(@PathVariable String name, @Valid @RequestBody UpdateAgeRequest request) {
+    public Mono<UserResponse> updateAge(@PathVariable @Size(max = 50) String name, @Valid @RequestBody UpdateAgeRequest request) {
         return service.updateAge(name, request.age());
     }
 
     @DeleteMapping("/{name}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete a user")
-    public Mono<Void> delete(@PathVariable String name) {
+    public Mono<Void> delete(@PathVariable @Size(max = 50) String name) {
         return service.delete(name);
     }
 
